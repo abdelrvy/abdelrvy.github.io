@@ -16,11 +16,23 @@
 <nav class="langues"><a href="../../fr/codes/index.html" hreflang="fr" lang="fr">FR</a><a href="../../en/codes/index.html" hreflang="en" lang="en" class="actuelle">EN</a></nav>
 </header>
 <div class="cadre">
-<nav class="nav" aria-label="Menu"><h3>The game</h3><ul><li><a href="../../en/debuter/index.html">Getting started</a></li><li><a href="../../en/nouveautes/index.html">What&#x27;s new</a></li><li><a href="../../en/avenir/index.html">Coming soon</a></li></ul><h3>The world</h3><ul><li><a href="../../en/iles/index.html">Islands</a></li><li><a href="../../en/carte/index.html">Archipelago map</a></li><li><a href="../../en/boss/index.html">Bosses</a></li><li><a href="../../en/ennemis/index.html">Enemies</a></li></ul><h3>Combat</h3><ul><li><a href="../../en/fruits/index.html">Fruits and powers</a></li><li><a href="../../en/lames/index.html">Blades and weapons</a></li><li><a href="../../en/aura/index.html">Aura</a></li><li><a href="../../en/bateaux/index.html">Boats</a></li></ul><h3>Progression</h3><ul><li><a href="../../en/niveaux/index.html">Levels and Renown</a></li><li><a href="../../en/boutique/index.html">Gold and shop</a></li><li><a href="../../en/coffres/index.html">Events and chests</a></li><li><a href="../../en/codes/index.html" class="ici">Gift codes</a></li></ul><h3>Help</h3><ul><li><a href="../../en/faq/index.html">FAQ</a></li></ul></nav>
+<nav class="nav" aria-label="Menu"><h3>The game</h3><ul><li><a href="../../en/nouveautes/index.html">What&#x27;s new</a></li><li><a href="../../en/debuter/index.html">Getting started</a></li><li><a href="../../en/noel/index.html">Polar Hour</a></li><li><a href="../../en/echanges/index.html">Fruit trading</a></li></ul><h3>The world</h3><ul><li><a href="../../en/iles/index.html">Islands</a></li><li><a href="../../en/carte/index.html">Archipelago map</a></li><li><a href="../../en/boss/index.html">Bosses</a></li><li><a href="../../en/ennemis/index.html">Enemies</a></li></ul><h3>Combat</h3><ul><li><a href="../../en/fruits/index.html">Fruits and powers</a></li><li><a href="../../en/eveils/index.html">Awakenings</a></li><li><a href="../../en/lames/index.html">Blades and weapons</a></li><li><a href="../../en/forge/index.html">Forge</a></li><li><a href="../../en/aura/index.html">Aura</a></li><li><a href="../../en/bateaux/index.html">Boats</a></li></ul><h3>Progression</h3><ul><li><a href="../../en/niveaux/index.html">Levels and Renown</a></li><li><a href="../../en/reliques/index.html">Relics</a></li><li><a href="../../en/boutique/index.html">Gold and shop</a></li><li><a href="../../en/coffres/index.html">Events and chests</a></li><li><a href="../../en/codes/index.html" class="ici">Gift codes</a></li></ul><h3>Help</h3><ul><li><a href="../../en/faq/index.html">FAQ</a></li></ul></nav>
 <main class="page">
 <div class="fil"><a href="../../en/index.html">Home</a> › Gift codes</div>
-<h1>Gift codes</h1><p class="chapeau">Gift codes give gold and wheel tokens. Each code works once per account.</p><h2 id="codes">Active codes</h2><div class="table-defile"><table class="wiki"><thead><tr><th>Code</th><th>Rewards</th><th>Valid until</th></tr></thead><tbody><tr><td><kbd>1172026</kbd></td><td>2,500 gold + 2 wheel tokens</td><td>December 7, 2026</td></tr></tbody></table></div><h2 id="utiliser">Using a code</h2><p>In the game: Menu, gear wheel, Settings, Gift code, then type the code and confirm.</p>
-<footer class="pied">Official FruitBorne wiki, a Fortnite island made with UEFN. This site is not affiliated with, sponsored or endorsed by Epic Games. Numbers are read from the game&#x27;s data and pictures come from the game.<br>Game data read on 2026-11-20.</footer>
+<h1>Gift codes</h1><p class="chapeau">Gift codes give you gold and wheel tokens. Each account can claim a code once, until the end of the listed day in UTC.</p><h2 id="codes">Available codes</h2><div id="liste-codes"><div class="table-defile"><table class="wiki"><thead><tr><th>Code</th><th>Rewards</th><th>Last day (UTC)</th></tr></thead><tbody><tr><td><kbd>1262026</kbd></td><td>2,500 gold + 2 wheel tokens</td><td><time datetime="2026-12-20">December 20, 2026</time></td></tr></tbody></table></div></div><p id="codes-vides" hidden>No codes are active right now.</p><script>
+(function () {
+    const list = document.getElementById('liste-codes');
+    const today = new Date().toISOString().slice(0, 10);
+    for (const expiry of list.querySelectorAll('time')) {
+        if (expiry.dateTime < today) expiry.closest('tr').remove();
+    }
+    if (!list.querySelector('tbody tr')) {
+        list.hidden = true;
+        document.getElementById('codes-vides').hidden = false;
+    }
+})();
+</script><h2 id="utiliser">Redeem a code</h2><ol><li>Open the in-game menu and select the gear icon.</li><li>In Settings, select Gift Code, then Enter.</li><li>Type the digits on the keypad and confirm.</li></ol>
+<footer class="pied">Official FruitBorne wiki, a Fortnite island made with UEFN. This site is not affiliated with, sponsored or endorsed by Epic Games. Numbers are read from the game&#x27;s data and pictures come from the game.<br>Game data read on 2026-12-19.</footer>
 </main>
 </div>
 <script src="../../assets/recherche-en.js"></script>

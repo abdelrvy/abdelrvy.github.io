@@ -2,10 +2,133 @@
 (function () {
   var bouton = document.querySelector('.bouton-menu');
   var nav = document.querySelector('.nav');
+  var fr = document.documentElement.lang === 'fr';
   if (bouton && nav) {
-    bouton.addEventListener('click', function () { nav.classList.toggle('ouverte'); });
+    function menu(ouvert) {
+      nav.classList.toggle('ouverte', ouvert);
+      bouton.setAttribute('aria-expanded', String(ouvert));
+    }
+    menu(false);
+    bouton.addEventListener('click', function () { menu(!nav.classList.contains('ouverte')); });
     document.addEventListener('click', function (e) {
-      if (nav.classList.contains('ouverte') && !nav.contains(e.target) && e.target !== bouton) nav.classList.remove('ouverte');
+      if (nav.classList.contains('ouverte') && !nav.contains(e.target) && e.target !== bouton) menu(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('ouverte')) { menu(false); bouton.focus(); }
+    });
+  }
+
+  var copier = document.querySelector('.code-ile');
+  var aideNiveau = document.querySelector('.conseil-niveau');
+  if (aideNiveau) {
+    var saisie = aideNiveau.querySelector('input');
+    var reponse = aideNiveau.querySelector('output');
+    var missions = aideNiveau.nextElementSibling.querySelectorAll('tbody tr');
+    aideNiveau.hidden = false;
+    saisie.addEventListener('input', function () {
+      var mission;
+      missions.forEach(function (ligne) {
+        ligne.classList.remove('recommandee');
+        if (parseInt(ligne.cells[0].textContent, 10) <= saisie.valueAsNumber) mission = ligne;
+      });
+      reponse.replaceChildren();
+      if (!saisie.value) return;
+      if (!mission || !saisie.validity.valid) {
+        reponse.textContent = (fr ? 'Choisis un niveau entre 1 et ' : 'Choose a level between 1 and ') + saisie.max;
+        return;
+      }
+      mission.classList.add('recommandee');
+      reponse.append(mission.cells[2].querySelector('a').cloneNode(true), ' · ', mission.cells[1].firstChild.cloneNode(true));
+    });
+  }
+  if (copier) {
+    var etiquette = copier.querySelector('span');
+    var initial = etiquette.textContent;
+    var retour;
+    etiquette.setAttribute('aria-live', 'polite');
+    copier.addEventListener('click', async function () {
+      var code = copier.querySelector('strong');
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        etiquette.textContent = copier.dataset.copie;
+      } catch (_) {
+        var selection = window.getSelection();
+        selection.selectAllChildren(code);
+        etiquette.textContent = fr ? 'Code sélectionné' : 'Code selected';
+      }
+      clearTimeout(retour);
+      retour = setTimeout(function () { etiquette.textContent = initial; }, 2500);
+    });
+  }
+
+  var horloge = document.querySelector('.horloge');
+  if (horloge) {
+    function heurePolaire() {
+      var d = horloge.dataset;
+      var maintenant = Math.floor(Date.now() / 1000);
+      var s = maintenant % 3600;
+      horloge.hidden = false;
+      if (maintenant >= Number(d.fin)) {
+        horloge.textContent = fr ? 'L’événement est terminé.' : 'The event has ended.';
+        return;
+      }
+      var libelle, reste;
+      if (maintenant < Number(d.debut)) {
+        horloge.textContent = fr ? 'L’événement n’a pas encore commencé.' : 'The event has not started yet.';
+      } else {
+        if (s < Number(d.duree)) {
+          libelle = fr ? 'Heure polaire en cours · fin dans ' : 'Polar Hour is live · ends in ';
+          reste = d.duree - s;
+        } else if (s < Number(d.petite)) {
+          libelle = fr ? 'Prochaine averse dans ' : 'Next candy shower in ';
+          reste = d.petite - s;
+        } else if (s < Number(d.finPetite)) {
+          libelle = fr ? 'Averse en cours · fin dans ' : 'Candy shower is live · ends in ';
+          reste = d.finPetite - s;
+        } else {
+          reste = 3600 - s;
+          libelle = maintenant + reste >= Number(d.fin)
+            ? (fr ? 'Fin de l’événement dans ' : 'Event ends in ')
+            : (fr ? 'Prochaine Heure polaire dans ' : 'Next Polar Hour in ');
+        }
+        horloge.textContent = libelle + Math.floor(reste / 60) + ' min ' + String(reste % 60).padStart(2, '0') + ' s';
+      }
+      setTimeout(heurePolaire, 1000);
+    }
+    heurePolaire();
+  }
+
+  // Ne pas faire concurrence aux liens des vignettes ni aux onglets des icônes.
+  document.querySelectorAll('.techniques-fruit table').forEach(function (table) {
+    var enTetes = table.querySelectorAll('th');
+    table.querySelectorAll('tbody td').forEach(function (caseTableau) {
+      caseTableau.dataset.titre = enTetes[caseTableau.cellIndex].textContent;
+    });
+  });
+  var photos = document.querySelectorAll('.galerie img, .action-fruit img, .infobox img.couvrir, .escale img');
+  if (photos.length && window.HTMLDialogElement) {
+    var photo = document.createElement('dialog');
+    photo.className = 'photo';
+    photo.innerHTML = '<button type="button" aria-label="' + (fr ? 'Fermer' : 'Close') + '">×</button><img alt=""><p></p>';
+    document.body.appendChild(photo);
+    photo.addEventListener('click', function (e) {
+      if (e.target === photo || e.target.closest('button')) photo.close();
+    });
+    photos.forEach(function (im) {
+      im.tabIndex = 0;
+      im.classList.add('zoomable');
+      im.setAttribute('role', 'button');
+      im.setAttribute('aria-label', (fr ? 'Agrandir · ' : 'Enlarge · ') + im.alt);
+      im.addEventListener('click', function () {
+        photo.querySelector('img').src = im.src;
+        photo.querySelector('img').alt = im.alt;
+        photo.querySelector('p').textContent = im.alt;
+        photo.setAttribute('aria-label', im.alt);
+        photo.showModal();
+      });
+      im.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); im.click(); }
+      });
     });
   }
 
@@ -20,6 +143,13 @@
   });
 
   var champ = document.getElementById('recherche');
+  var espaceEtroit = window.matchMedia('(max-width: 550px)');
+  var libelleComplet = champ.placeholder;
+  function adapterRecherche() {
+    champ.placeholder = espaceEtroit.matches ? (fr ? 'Rechercher…' : 'Search…') : libelleComplet;
+  }
+  adapterRecherche();
+  espaceEtroit.addEventListener('change', adapterRecherche);
   var boite = document.getElementById('resultats');
   var index = window.INDEX_RECHERCHE || [];
   var racine = document.documentElement.getAttribute('data-racine') || '';
@@ -62,6 +192,7 @@
       e.preventDefault();
       actif = Math.max(0, Math.min(liens.length - 1, actif + (e.key === 'ArrowDown' ? 1 : -1)));
       liens.forEach(function (l, i) { l.classList.toggle('actif', i === actif); });
+      if (liens[actif]) liens[actif].scrollIntoView({block: 'nearest'});
     } else if (e.key === 'Enter') {
       var cible = liens[actif >= 0 ? actif : 0];
       if (cible) window.location.href = cible.href;
